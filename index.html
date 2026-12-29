@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Конструктор сайтов — HTML-редактор</title>
+  <style>
+    :root {
+      --bg-app: #0f1117;
+      --bg-panel: #161922;
+      --bg-canvas-area: #0b0d12;
+      --bg-input: #0f1117;
+      --border: #262b3b;
+      --border-hover: #3b4259;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #10b981;
+      --radius: 10px;
+      --header-h: 56px;
+      --tabbar-h: 60px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Стартовый экран проектов */
+    #projects-screen {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: var(--bg-app);
+    }
+
+    .projects-container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .projects-hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .projects-hero h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .projects-hero p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .panel-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .create-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .create-row .input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .projects-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .project-item {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .project-item-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .project-item-title:hover {
+      color: #a5b4fc;
+    }
+
+    .project-item-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .project-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Верхняя панель */
+    .topbar {
+      height: var(--header-h);
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: #1e2230;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background-color: #282e40;
+      border-color: var(--border-hover);
+    }
+
+    .btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.3);
+      background-color: rgba(239, 68, 68, 0.1);
+    }
+
+    .btn-danger:hover {
+      background-color: rgba(239, 68, 68, 0.2);
+    }
+
+    /* Основная рабочая область */
+    .workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Панели */
+    .panel {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-panel);
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .panel-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .panel-subtitle {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Левая панель: Блоки */
+    #panel-blocks {
+      width: 240px;
+      border-right: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .palette-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .palette-btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+      font-family: inherit;
+    }
+
+    .palette-btn:hover {
+      background-color: #1e2230;
+      border-color: var(--accent);
+    }
+
+    .palette-btn:active {
+      transform: scale(0.98);
+    }
+
+    .palette-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background-color: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Центральная панель: Холст */
+    #panel-canvas {
+      flex: 1;
+      background-color: var(--bg-canvas-area);
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .canvas-frame {
+      width: 100%;
+      max-width: 820px;
+      background-color: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+      transition: max-width 0.2s ease;
+    }
+
+    body.preview-phone .canvas-frame {
+      max-width: 390px;
+    }
+
+    .canvas-browser-bar {
+      height: 32px;
+      background-color: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #64748b;
+      user-select: none;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot-r { background: #f87171; }
+    .dot-y { background: #fbbf24; }
+    .dot-g { background: #34d399; }
+
+    #canvas-list {
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-empty {
+      padding: 60px 20px;
+      text-align: center;
+      color: #64748b;
+      font-size: 15px;
+    }
+
+    .canvas-block {
+      position: relative;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .canvas-block:hover {
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+
+    .canvas-block.selected {
+      border-color: var(--accent);
+      z-index: 2;
+    }
+
+    .block-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background-color: #161922;
+      color: #e2e8f0;
+      padding: 5px 8px;
+      font-size: 11px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .block-type-label {
+      font-weight: 600;
+      color: #a5b4fc;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .block-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .block-act-btn {
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #f8fafc;
+      font-size: 15px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .block-act-btn:hover {
+      background-color: #334155;
+    }
+
+    .block-act-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .block-act-btn.act-edit {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .block-act-btn.act-del {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .block-act-btn.act-del:hover {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    .block-preview img {
+      max-width: 100%;
+      height: auto;
+      display: inline-block;
+    }
+
+    /* Правая панель: Свойства */
+    #panel-inspector {
+      width: 280px;
+      border-left: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-main);
+      padding: 9px 10px;
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--accent);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .color-input {
+      width: 100%;
+      height: 40px;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-input);
+      cursor: pointer;
+    }
+
+    .align-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .align-btn {
+      min-height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .align-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .range-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .range-val {
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    .inspector-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 40px 12px;
+      line-height: 1.5;
+    }
+
+    .media-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    /* Нижняя панель вкладок для телефона */
+    .mobile-tabbar {
+      display: none;
+      background-color: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-height: var(--tabbar-h);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tab-btn .tab-ico {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .tab-btn.active {
+      color: #a5b4fc;
+      background-color: rgba(99, 102, 241, 0.12);
+    }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 16px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .code-area {
+      width: 100%;
+      min-height: 260px;
+      flex: 1;
+      background-color: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    .code-area.export {
+      color: #6ee7b7;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    /* Уведомление */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(20px);
+      background-color: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      border-color: rgba(239, 68, 68, 0.6);
+      background-color: #450a0a;
+      color: #fecaca;
+    }
+
+    .toast.success {
+      border-color: rgba(16, 185, 129, 0.6);
+      background-color: #064e3b;
+      color: #d1fae5;
+    }
+
+    .only-mobile {
+      display: none;
+    }
+
+    /* Мобильная адаптация (< 768px) */
+    @media (max-width: 767px) {
+      .brand-title {
+        display: none;
+      }
+
+      .mobile-tabbar {
+        display: flex;
+      }
+
+      .only-mobile {
+        display: inline-flex;
+      }
+
+      #panel-blocks,
+      #panel-canvas,
+      #panel-inspector {
+        width: 100%;
+        border: none;
+        display: none;
+      }
+
+      .workspace[data-tab="blocks"] #panel-blocks,
+      .workspace[data-tab="canvas"] #panel-canvas,
+      .workspace[data-tab="inspector"] #panel-inspector {
+        display: flex;
+      }
+
+      #panel-canvas {
+        padding: 10px;
+      }
+
+      .modal-backdrop {
+        padding: 0;
+      }
+
+      .modal {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        border-radius: 0;
+        border: none;
+      }
+
+      .toast {
+        bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .btn {
+        padding: 0 10px;
+        font-size: 12px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .toast {
+        bottom: 24px;
+      }
+    }
+    @media (max-width:700px){
+    .topbar{flex-direction:column;align-items:stretch;height:auto!important;min-height:0}
+    .topbar .brand{min-width:0}
+    .topbar .topbar-actions{justify-content:space-between;overflow-x:auto}
+  }
+  .drag-handle{cursor:grab;touch-action:none;font-size:22px;padding:4px 10px;color:#a5b4fc;user-select:none}
+  .canvas-block.dragging{opacity:.6;outline:2px dashed #6366f1}
+  #pv{position:fixed;inset:0;z-index:1000;background:#0f1117;display:flex;flex-direction:column}
+  #pv[hidden]{display:none}
+  #pv .pv-bar{display:flex;gap:8px;padding:8px}
+  #pv .pv-stage{flex:1;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
+  #pv iframe{border:0;background:#fff;flex:none;transform-origin:top center}
+  #sc{position:fixed;inset:0;z-index:900;background:#0f1117;display:flex;flex-direction:column;padding:8px;gap:8px}
+  #sc[hidden]{display:none}
+  #sc textarea{flex:1;min-height:120px;background:#171a24;color:#e2e8f0;border:1px solid #6366f1;border-radius:10px;padding:12px;font:15px/1.5 monospace;resize:none}
+  #sc .sc-tabs{display:flex;gap:6px;overflow-x:auto}
+  #sc .sc-list{display:flex;flex-direction:column;gap:6px;height:32vh;overflow:auto}
+  #sc .sc-list .btn{text-align:left;flex:none}
+</style>
+</head>
+<body>
+  <!-- Стартовый экран управления проектами -->
+  <div id="projects-screen" class="screen active">
+    <div class="projects-container">
+      <div class="projects-hero">
+        <div class="brand-icon">&lt;/&gt;</div>
+        <div>
+          <h1>Конструктор сайтов</h1>
+          <p>Создавайте проекты, редактируйте блоки и экспортируйте готовый HTML</p>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <label for="new-project-name" style="display:block; font-size:13px; color:var(--text-muted); margin-bottom:8px;">
+          Новый проект
+        </label>
+        <div class="create-row">
+          <input type="text" id="new-project-name" class="input" placeholder="Название проекта (например: Мой сайт)">
+          <button type="button" class="btn btn-primary" id="btn-create-project">Создать проект</button>
+        </div>
+      </div>
+
+      <h2 class="panel-title" style="margin-bottom: 10px;">Мои проекты</h2>
+      <div class="projects-list" id="projects-list"></div>
+    </div>
+  </div>
+
+  <!-- Экран редактора -->
+  <div id="editor-screen" class="screen">
+    <!-- Верхняя панель -->
+    <header class="topbar">
+      <div class="brand">
+        <button type="button" class="btn" id="btn-back-projects">← Проекты</button>
+        <div class="brand-icon">&lt;/&gt;</div>
+        <div class="brand-title" id="current-project-title">Проект</div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn active" id="btn-view-pc" title="Вид на ПК">ПК</button>
+        <button type="button" class="btn" id="btn-view-phone" title="Вид на телефоне">Телефон</button>
+        <button type="button" class="btn" id="btn-open-import">Импорт</button>
+        <button type="button" class="btn" id="btn-preview">Просмотр</button>
+        <button type="button" class="btn" id="btn-script">Скрипт</button>
+        <button type="button" class="btn btn-primary" id="btn-open-export">Экспорт</button>
+        <button type="button" class="btn btn-danger" id="btn-clear">Очистить</button>
+      </div>
+    </header>
+
+    <!-- Рабочая область -->
+    <div class="workspace" id="workspace" data-tab="canvas">
+      <!-- Левая панель: Блоки -->
+      <aside class="panel" id="panel-blocks">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Блоки</h2>
+            <div class="panel-subtitle">Нажмите, чтобы добавить</div>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="palette-grid" id="palette-grid"></div>
+        </div>
+      </aside>
+
+      <!-- Центральная панель: Холст -->
+      <main id="panel-canvas">
+        <div class="canvas-frame">
+          <div class="canvas-browser-bar">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+            <span id="canvas-preview-label" style="margin-left: 6px;">index.html — Предпросмотр</span>
+          </div>
+          <div id="canvas-list"></div>
+        </div>
+      </main>
+
+      <!-- Правая панель: Свойства -->
+      <aside class="panel" id="panel-inspector">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Свойства</h2>
+            <div class="panel-subtitle" id="inspector-subtitle">Блок не выбран</div>
+          </div>
+          <button type="button" class="btn only-mobile" id="btn-inspector-done">Готово</button>
+        </div>
+        <div class="panel-body" id="inspector-body"></div>
+      </aside>
+    </div>
+
+    <!-- Нижняя панель вкладок для телефона -->
+    <nav class="mobile-tabbar" id="mobile-tabbar">
+      <button type="button" class="tab-btn" data-tab="blocks">
+        <span class="tab-ico">＋</span>
+        <span>Блоки</span>
+      </button>
+      <button type="button" class="tab-btn active" data-tab="canvas">
+        <span class="tab-ico">▣</span>
+        <span>Холст</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="inspector">
+        <span class="tab-ico">⚙</span>
+        <span>Свойства</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Скрытые инпуты для загрузки фото с телефона (галерея и камера) -->
+  <input type="file" id="picker-gallery" accept="image/*" style="display:none;">
+  <input type="file" id="picker-camera" accept="image/*" capture="environment" style="display:none;">
+
+  <!-- Модальное окно: Импорт HTML -->
+  <div class="modal-backdrop" id="modal-import">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Импорт HTML</h3>
+        <button type="button" class="modal-close" data-close="modal-import" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:13px; color:var(--text-muted);">
+          Вставьте HTML-код (поддерживаются теги h1–h6, p, a, button, ul, ol, img, hr, div, section).
+        </p>
+        <textarea class="code-area" id="import-textarea" placeholder="<h1>Привет, мир!</h1>&#10;<p>Это пример текста для импорта.</p>&#10;<a href='https://example.com'>Нажми меня</a>"></textarea>
+        <label class="checkbox-row">
+          <input type="checkbox" id="import-replace" checked>
+          <span>Заменить текущие блоки на холсте</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close="modal-import">Отмена</button>
+        <button type="button" class="btn btn-primary" id="btn-do-import">Импортировать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Экспорт HTML -->
+  <div class="modal-backdrop" id="modal-export">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Экспорт HTML</h3>
+        <button type="button" class="modal-close" data-close="modal-export" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:13px; color:var(--text-muted);">
+          Готовый самодостаточный HTML5-код вашего сайта со встроенными стилями.
+        </p>
+        <textarea class="code-area export" id="export-textarea" readonly></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="btn-copy-html">Копировать</button>
+        <button type="button" class="btn btn-primary" id="btn-download-html">Скачать index.html</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Уведомление -->
+  <div class="toast" id="toast"></div>
+
+  <div id="sc" hidden>
+  <div><button type="button" class="btn">← Назад</button></div>
+  <textarea spellcheck="false" autocapitalize="off" placeholder='при_нажатии(1) {
+  показать_сообщение("Привет")
+}'></textarea>
+  <div class="sc-tabs"></div>
+  <div class="sc-list"></div>
+</div>
+<div id="pv" hidden>
+  <div class="pv-bar"><button type="button" class="btn" data-w="390">Телефон</button><button type="button" class="btn" data-w="1000">ПК</button><button type="button" class="btn" style="margin-left:auto">✕ Закрыть</button></div>
+  <div class="pv-stage"><iframe title="Предпросмотр сайта" sandbox="allow-scripts allow-modals allow-popups"></iframe></div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const STORAGE_PROJECTS_KEY = 'site_builder_projects_v2';
+      const STORAGE_ACTIVE_KEY = 'site_builder_active_project_v2';
+
+      // Автономная placeholder-картинка (SVG data-URI, работает без интернета)
+      const PLACEHOLDER_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400">' +
+        '<rect width="800" height="400" fill="#e2e8f0"/>' +
+        '<rect x="310" y="130" width="180" height="120" rx="12" fill="#cbd5e1"/>' +
+        '<circle cx="360" cy="175" r="16" fill="#94a3b8"/>' +
+        '<path d="M325 230l45-45 35 35 25-25 45 35z" fill="#64748b"/>' +
+        '<text x="400" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#475569">Изображение</text>' +
+        '</svg>'
+      );
+
+      const BLOCK_TYPES = [
+        { type: 'heading', label: 'Заголовок', icon: 'H' },
+        { type: 'text', label: 'Текст', icon: 'T' },
+        { type: 'button', label: 'Кнопка', icon: '▣' },
+        { type: 'input', label: 'Поле ввода', icon: '⌨' },
+        { type: 'condition', label: 'Условие', icon: '?' },
+        { type: 'get', label: 'Получить с сервера', icon: '⇩' },
+        { type: 'post', label: 'Отправить на сервер', icon: '⇧' },
+        { type: 'delay', label: 'Задержка', icon: '⏱' },
+        { type: 'loop', label: 'Цикл', icon: '↻' },
+        { type: 'forever', label: 'Вечный цикл', icon: '∞' },
+        { type: 'html', label: 'Свой HTML', icon: '</>' },
+        { type: 'music', label: 'Музыка', icon: '♫' },
+        { type: 'page', label: 'Цвет страницы', icon: '◐' },
+        { type: 'card', label: 'Карточка', icon: '▤' },
+        { type: 'list', label: 'Список', icon: '☰' },
+        { type: 'image', label: 'Изображение', icon: '🖼' },
+        { type: 'phone-photo', label: 'Фото с телефона', icon: '📷' },
+        { type: 'divider', label: 'Разделитель', icon: '―' }
+      ];
+
+      const TYPE_LABELS = {
+        heading: 'Заголовок',
+        text: 'Текст',
+        button: 'Кнопка',
+        input: 'Поле ввода',
+        html: 'Свой HTML',
+        condition: 'Условие',
+        delay: 'Задержка',
+        loop: 'Цикл',
+        forever: 'Вечный цикл',
+        get: 'Получить с сервера',
+        post: 'Отправить на сервер',
+        music: 'Музыка',
+        page: 'Цвет страницы',
+        card: 'Карточка',
+        list: 'Список',
+        image: 'Изображение',
+        divider: 'Разделитель'
+      };
+
+      let idCounter = 1;
+      function makeId(prefix = 'blk') {
+        return prefix + '-' + Date.now() + '-' + (idCounter++);
+      }
+
+      function createBlock(type, overrides = {}) {
+                const realType = type === 'phone-photo' ? 'image' : type;
+        const defaults = {
+          forever: { type: 'forever', seconds: 1, padding: 8, fontSize: 14, color: '#0f172a', bgColor: '#ffffff' },
+          loop: { type: 'loop', times: 3, padding: 8, fontSize: 14, color: '#0f172a', bgColor: '#ffffff' },
+          delay: { type: 'delay', seconds: 3, padding: 8, fontSize: 14, color: '#0f172a', bgColor: '#ffffff' },
+          get: { type: 'get', url: '', text: 'Загрузить', padding: 16, fontSize: 16, color: '#0f172a', bgColor: '#ffffff' },
+          post: { type: 'post', url: '', text: 'Отправить', placeholder: 'Ваше сообщение', padding: 16, fontSize: 16, color: '#0f172a', bgColor: '#ffffff' },
+          condition: { type: 'condition', question: 'Сколько будет 2+3?', answer: '5', yes: 'Верно', no: 'Неверно', padding: 16, fontSize: 18, color: '#0f172a', bgColor: '#ffffff' },
+          html: { type: 'html', code: '<h3>Мой код</h3>', padding: 16, fontSize: 14, color: '#0f172a', bgColor: '#ffffff' },
+          music: { type: 'music', src: '', padding: 16, fontSize: 14, color: '#0f172a', bgColor: '#ffffff' },
+          page: { type: 'page', pageColor: '#fef3c7', padding: 8, fontSize: 14, color: '#0f172a', bgColor: '#ffffff' },
+          input: { type: 'input', text: 'Ваше имя', placeholder: 'Введите текст', htmlId: 'name', inputType: 'text', padding: 16, fontSize: 16, color: '#0f172a', bgColor: '#ffffff', textAlign: 'left' },
+          heading: {
+            text: 'Заголовок страницы',
+            fontSize: 30,
+            color: '#0f172a',
+            bgColor: '#ffffff',
+            textAlign: 'center',
+            padding: 24
+          },
+          text: {
+            text: 'Добавляйте блоки, редактируйте тексты и стили, а затем экспортируйте готовый HTML-код одной кнопкой.',
+            fontSize: 16,
+            color: '#334155',
+            bgColor: '#ffffff',
+            textAlign: 'center',
+            padding: 16
+          },
+          button: {
+            text: 'Перейти',
+            href: 'https://example.com',
+            fontSize: 15,
+            color: '#ffffff',
+            btnColor: '#6366f1',
+            bgColor: '#ffffff',
+            textAlign: 'center',
+            padding: 20
+          },
+          card: {
+            title: 'Заголовок карточки',
+            text: 'Краткое описание преимущества, услуги или продукта.',
+            fontSize: 15,
+            color: '#1e293b',
+            bgColor: '#f1f5f9',
+            textAlign: 'left',
+            padding: 24
+          },
+          list: {
+            text: 'Первый пункт списка\nВторой пункт списка\nТретий пункт списка',
+            fontSize: 15,
+            color: '#334155',
+            bgColor: '#ffffff',
+            textAlign: 'left',
+            padding: 20
+          },
+          image: {
+            src: PLACEHOLDER_SVG,
+            alt: 'Изображение',
+            bgColor: '#ffffff',
+            textAlign: 'center',
+            padding: 16
+          },
+          divider: {
+            color: '#cbd5e1',
+            bgColor: '#ffffff',
+            padding: 16
+          }
+        };
+
+        return Object.assign({ id: makeId('blk'), type: realType }, defaults[realType] || defaults.text, overrides);
+      }
+
+      function buildStarterBlocks(projectName) {
+        return [
+          createBlock('heading', {
+            text: projectName || 'Добро пожаловать в Конструктор сайтов',
+            fontSize: 32,
+            padding: 28
+          }),
+          createBlock('text', {
+            text: 'Нажимайте на любой блок, чтобы изменить текст, цвет, размер шрифта и выравнивание. Готовый сайт можно скачать в один клик.',
+            fontSize: 16,
+            padding: 16
+          }),
+          createBlock('card', {
+            title: 'Быстрый старт без кода',
+            text: 'Все изменения сразу отображаются на холсте. Работает на компьютере и на телефоне.',
+            bgColor: '#eef2ff',
+            color: '#1e293b',
+            padding: 24
+          }),
+          createBlock('button', {
+            text: 'Начать работу',
+            href: 'https://example.com',
+            btnColor: '#6366f1',
+            padding: 24
+          })
+        ];
+      }
+
+      // Хранилище (с безопасным откатом в память, если localStorage недоступен)
+      const memStorage = {};
+      function readStore(key) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : (memStorage[key] ?? null);
+        } catch (e) {
+          return memStorage[key] ?? null;
+        }
+      }
+      function writeStore(key, val) {
+        memStorage[key] = val;
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {}
+      }
+
+      function loadProjectsFromStore() {
+        const raw = readStore(STORAGE_PROJECTS_KEY);
+        if (!raw) {
+          const demo = {
+            id: makeId('proj'),
+            name: 'Мой первый сайт',
+            blocks: buildStarterBlocks('Мой первый сайт'),
+            updatedAt: Date.now()
+          };
+          return [demo];
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (e) {}
+        return [];
+      }
+
+      let projects = loadProjectsFromStore();
+      let activeProjectId = null;
+      let blocks = [];
+      let selectedId = null;
+      let photoTargetBlockId = null;
+      let toastTimer = null;
+
+      // DOM элементы
+      const projectsScreen = document.getElementById('projects-screen');
+      const editorScreen = document.getElementById('editor-screen');
+      const newProjectNameInput = document.getElementById('new-project-name');
+      const projectsListEl = document.getElementById('projects-list');
+      const currentProjectTitleEl = document.getElementById('current-project-title');
+      const canvasPreviewLabelEl = document.getElementById('canvas-preview-label');
+      const btnViewPc = document.getElementById('btn-view-pc');
+      const btnViewPhone = document.getElementById('btn-view-phone');
+      const workspace = document.getElementById('workspace');
+      const paletteGrid = document.getElementById('palette-grid');
+      const canvasList = document.getElementById('canvas-list');
+      const inspectorSubtitle = document.getElementById('inspector-subtitle');
+      const inspectorBody = document.getElementById('inspector-body');
+      const pickerGallery = document.getElementById('picker-gallery');
+      const pickerCamera = document.getElementById('picker-camera');
+      const toastEl = document.getElementById('toast');
+      const modalImport = document.getElementById('modal-import');
+      const modalExport = document.getElementById('modal-export');
+      const importTextarea = document.getElementById('import-textarea');
+      const importReplace = document.getElementById('import-replace');
+      const exportTextarea = document.getElementById('export-textarea');
+
+      const curProject = () => projects.find(p => p.id === activeProjectId) || {};
+
+      function compileScript() {
+        const src = curProject().script || '';
+        if (!src.trim()) return '';
+        const stack = [];
+        let js = (src.match(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[{}]|[^{}"']+|["']/g) || []).map(t => {
+          if (t[0] === '"' || t[0] === "'") return t;
+          if (t === '{') { stack.push(0); return t; }
+          if (t === '}') return stack.pop() ? '});' : '}';
+          return t.replace(/флаг_отмечен\?/g, 'флаг_отмечен')
+            .replace(/объявить_переменную/g, 'var').replace(/объявить_константу/g, 'const')
+            .replace(/(^|[^а-яё_])если(?![а-яё_])/gi, '$1if').replace(/(^|[^а-яё_])иначе(?![а-яё_])/gi, '$1else')
+            .replace(/\)\s*то\s*$/i, ') ');
+        }).join('');
+        js = js.replace(/при_нажатии\s*\(([^)]*)\)\s*\{/g, 'при_нажатии($1, function(){')
+               .replace(/при_взаимодействии\s*(\(\s*\))?\s*\{/g, 'при_взаимодействии(function(){');
+        js = js.replace(/(^|[^а-яё_])повторить\s*\((.*)\)\s*\{/gi, '$1for (let номер = 1; номер <= ($2); номер++) {')
+               .replace(/(^|[^а-яё_])пока\s*\((.*)\)\s*\{/gi, '$1for (let защита = 0; ($2) && защита < 10000; защита++) {');
+        js = js.replace(/подождать\s*\((.*)\)\s*\{/g, 'подождать($1, function(){');
+        js = js.replace(/вечно\s*(\(([^)]*)\))?\s*\{/g, (m, a, sec) => 'вечно(' + (sec || 1) + ', function(){');
+        // закрываем скобки событий
+        let depth = [], out = '';
+        (js.match(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|function\(\)\{|\{|\}\);|\}|[\s\S]/g) || []).forEach(t => {
+          if (t === 'function(){') depth.push(1);
+          else if (t === '{') depth.push(0);
+          else if (t === '}' || t === '});') t = depth.pop() ? '});' : '}';
+          out += t;
+        });
+        try { new Function(out); } catch (err) { out = 'alert(' + JSON.stringify('Ошибка в скрипте: ' + err.message) + ');'; }
+        const runtime = `
+var найти_элемент = function (n) { return document.querySelector('[data-n="' + n + '"]') || document.getElementById(n); };
+var внутри = function (n) { var e = найти_элемент(n); return e && (e.querySelector('a,h1,h2,h3,p,label') || e); };
+var поле = function (n) { var e = найти_элемент(n); return e && (e.matches('input,textarea') ? e : e.querySelector('input,textarea')); };
+var удалить_элемент = function (n) { var e = найти_элемент(n); if (e) e.remove(); };
+var подождать = function (sec, f) { setTimeout(f, sec * 1000); };
+var вечно = function (sec, f) { setInterval(f, Math.max(0.5, sec) * 1000); };
+var число = function (t) { return Number(String(t).replace(",", ".")) || 0; };
+var показать_сообщение = function (t) { alert(t); };
+var получить_текст_элемента = function (n) { var e = внутри(n); return e ? e.textContent.trim() : ''; };
+var установить_текст = function (n, t) { var e = внутри(n); if (!e) return; if (e.tagName === 'LABEL') e.firstChild.textContent = t; else e.textContent = t; };
+var получить_текст_строки = function (n) { var e = поле(n); return e ? e.value : ''; };
+var установить_текст_строки = function (n, t) { var e = поле(n); if (e) e.value = t; };
+var флаг_отмечен = function (n) { var e = поле(n); return !!(e && e.checked); };
+var при_нажатии = function (n, f) { var e = найти_элемент(n); if (e) e.addEventListener('click', function (ev) { if (ev.target.closest('a')) ev.preventDefault(); f(); }); };
+var при_взаимодействии = function (f) { document.addEventListener('click', f); document.addEventListener('change', f); };
+`;
+        return '\n<script>' + runtime + out.replace(/<\/script/gi, '<\\/script') + '<\/script>';
+      }
+
+      function saveAllProjects() {
+        if (activeProjectId) {
+          const proj = projects.find(p => p.id === activeProjectId);
+          if (proj) {
+            proj.blocks = blocks;
+            proj.updatedAt = Date.now();
+          }
+        }
+        writeStore(STORAGE_PROJECTS_KEY, JSON.stringify(projects));
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, kind = '') {
+        toastEl.textContent = message;
+        toastEl.className = 'toast show' + (kind ? ' ' + kind : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2500);
+      }
+
+      function switchTab(tab) {
+        workspace.setAttribute('data-tab', tab);
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+        });
+      }
+
+      function setPreviewMode(mode) {
+        const isPhone = mode === 'phone';
+        document.body.classList.toggle('preview-phone', isPhone);
+        btnViewPhone.classList.toggle('active', isPhone);
+        btnViewPc.classList.toggle('active', !isPhone);
+      }
+
+      function openModal(el) {
+        el.classList.add('open');
+      }
+
+      function closeModal(el) {
+        el.classList.remove('open');
+      }
+
+      function showProjectsScreen() {
+        saveAllProjects();
+        activeProjectId = null;
+        writeStore(STORAGE_ACTIVE_KEY, '');
+        editorScreen.classList.remove('active');
+        projectsScreen.classList.add('active');
+        renderProjectsList();
+      }
+
+      function openProject(projectId) {
+        const proj = projects.find(p => p.id === projectId);
+        if (!proj) return;
+        activeProjectId = proj.id;
+        writeStore(STORAGE_ACTIVE_KEY, proj.id);
+        blocks = Array.isArray(proj.blocks) ? proj.blocks : [];
+        selectedId = blocks.length > 0 ? blocks[0].id : null;
+        currentProjectTitleEl.textContent = proj.name;
+        canvasPreviewLabelEl.textContent = proj.name + ' — Предпросмотр';
+        projectsScreen.classList.remove('active');
+        editorScreen.classList.add('active');
+        switchTab('canvas');
+        renderCanvas();
+        renderInspector();
+      }
+
+      function createProject(rawName) {
+        const name = String(rawName || '').trim() || ('Проект ' + (projects.length + 1));
+        const newProj = {
+          id: makeId('proj'),
+          name,
+          blocks: buildStarterBlocks(name),
+          updatedAt: Date.now()
+        };
+        projects.push(newProj);
+        writeStore(STORAGE_PROJECTS_KEY, JSON.stringify(projects));
+        newProjectNameInput.value = '';
+        openProject(newProj.id);
+        showToast('Создан проект: ' + name, 'success');
+      }
+
+      function deleteProject(projectId) {
+        projects = projects.filter(p => p.id !== projectId);
+        writeStore(STORAGE_PROJECTS_KEY, JSON.stringify(projects));
+        if (activeProjectId === projectId) {
+          activeProjectId = null;
+          writeStore(STORAGE_ACTIVE_KEY, '');
+        }
+        renderProjectsList();
+        showToast('Проект удалён');
+      }
+
+      function renderProjectsList() {
+        if (projects.length === 0) {
+          projectsListEl.innerHTML = '<div class="panel-card" style="color:var(--text-muted); text-align:center;">Проектов пока нет. Введите название выше и нажмите «Создать проект».</div>';
+          return;
+        }
+
+        projectsListEl.innerHTML = projects.slice().reverse().map(proj => {
+          const count = Array.isArray(proj.blocks) ? proj.blocks.length : 0;
+          return `
+            <div class="project-item" data-proj-id="${escapeHtml(proj.id)}">
+              <div>
+                <div class="project-item-title" data-open-proj="${escapeHtml(proj.id)}">${escapeHtml(proj.name)}</div>
+                <div class="project-item-meta">Блоков: ${count}</div>
+              </div>
+              <div class="project-item-actions">
+                <button type="button" class="btn btn-primary" data-open-proj="${escapeHtml(proj.id)}">Открыть</button>
+                <button type="button" class="btn btn-danger" data-del-proj="${escapeHtml(proj.id)}">Удалить</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderBlockContent(block, forExport) {
+        const p = Number(block.padding ?? 16);
+        const bg = block.bgColor || '#ffffff';
+        const align = block.textAlign || 'left';
+        const color = block.color || '#0f172a';
+        const fs = Number(block.fontSize || 16);
+
+        switch (block.type) {
+          case 'heading':
+            return `<h2 style="margin:0; padding:${p}px; background-color:${bg}; color:${color}; font-size:${fs}px; text-align:${align}; line-height:1.25; font-weight:700;">${escapeHtml(block.text)}</h2>`;
+          case 'text':
+            return `<p style="margin:0; padding:${p}px; background-color:${bg}; color:${color}; font-size:${fs}px; text-align:${align}; line-height:1.6;">${escapeHtml(block.text)}</p>`;
+          case 'button': {
+            const btnBg = block.btnColor || '#6366f1';
+            const href = escapeHtml(block.href || '#');
+            const idAttr = forExport && block.htmlId ? ` id="${escapeHtml(block.htmlId)}"` : '';
+            return `<div style="padding:${p}px; background-color:${bg}; text-align:${align};"><a${idAttr}${forExport && block.cOn ? ` data-cond="${escapeHtml(JSON.stringify([block.cSrc||'ask', block.cOp||'eq', block.cVal||'', block.cUrl?'link':block.cThen||'msg', block.cUrl||block.cThenVal||'', block.cElse||'msg', block.cElseVal||'', block.cAsk||'']))}"` : ''} href="${href}" style="display:inline-block; padding:12px 24px; background-color:${btnBg}; color:${color}; font-size:${fs}px; font-weight:600; text-decoration:none; border-radius:8px;">${escapeHtml(block.text)}</a></div>`;
+          }
+          case 'card':
+            return `<div style="padding:12px 16px; background-color:#ffffff;"><div style="padding:${p}px; background-color:${bg}; color:${color}; text-align:${align}; border-radius:12px; border:1px solid #e2e8f0;"><h3 style="margin:0 0 8px 0; font-size:${fs + 5}px; font-weight:700; color:${color};">${escapeHtml(block.title)}</h3><p style="margin:0; font-size:${fs}px; line-height:1.55; opacity:0.88; color:${color};">${escapeHtml(block.text)}</p></div></div>`;
+          case 'list': {
+            const items = String(block.text || '')
+              .split('\n')
+              .map(s => s.trim())
+              .filter(Boolean);
+            const liHtml = items.map(item => `<li style="margin-bottom:4px;">${escapeHtml(item)}</li>`).join('');
+            return `<div style="padding:${p}px; background-color:${bg}; text-align:${align};"><ul style="margin:0; padding-left:22px; color:${color}; font-size:${fs}px; line-height:1.6; display:inline-block; text-align:left;">${liHtml || '<li>Пустой список</li>'}</ul></div>`;
+          }
+          case 'image': {
+            const w = Number(block.imgWidth || 100), h = Number(block.imgHeight || 0), r = Number(block.radius ?? 8);
+            const size = `width:${w}%; max-width:100%; height:${h ? h + 'px' : 'auto'}; object-fit:${block.fit || 'cover'};`;
+            const img = `<img src="${escapeHtml(block.src || PLACEHOLDER_SVG)}" alt="${escapeHtml(block.alt || '')}" style="${size} border-radius:${r}px; display:inline-block;">`;
+            const linked = block.href ? `<a href="${escapeHtml(block.href)}">${img}</a>` : img;
+            const out = block.href ? linked.replace(`width:${w}%`, 'width:100%').replace('<a ', `<a style="display:inline-block; width:${w}%" `) : img;
+            return `<div style="padding:${p}px; background-color:${bg}; text-align:${block.textAlign || 'center'};">${out}</div>`;
+          }
+          case 'input':
+            return `<div style="padding:${p}px; background-color:${bg}; text-align:${align};"><label style="display:block; color:${color}; font-size:${fs}px;">${escapeHtml(block.text)}<br><input type="${block.inputType || 'text'}"${forExport && block.htmlId ? ` id="${escapeHtml(block.htmlId)}"` : ''} placeholder="${escapeHtml(block.placeholder || '')}" style="width:100%; max-width:360px; margin-top:6px; padding:10px 12px; font-size:16px; border:1px solid #94a3b8; border-radius:8px;"></label></div>`;
+          case 'html':
+            return forExport ? `<div style="padding:${p}px;">${block.code || ''}</div>` : `<pre style="margin:0; padding:${p}px; white-space:pre-wrap; word-break:break-all; color:#0f172a; background:#f1f5f9;">${escapeHtml(block.code || '')}</pre>`;
+          case 'music':
+            return `<div style="padding:${p}px; background-color:${bg}; text-align:center; color:#0f172a;">${block.src ? `<audio controls loop src="${escapeHtml(block.src)}" style="width:100%"></audio>` : '♫ Вставьте ссылку на mp3 в свойствах'}</div>`;
+          case 'page':
+            return forExport ? `<style>body{background:${escapeHtml(block.pageColor)} !important}</style>` : `<div style="padding:12px; background:${escapeHtml(block.pageColor)}; color:#0f172a; text-align:center;">Цвет всей страницы</div>`;
+          case 'get':
+          case 'post': {
+            const inner = block.type === 'post'
+              ? `<input data-server="post" data-url="${escapeHtml(block.url || '')}" placeholder="${escapeHtml(block.placeholder || '')}" enterkeyhint="send" style="width:100%; box-sizing:border-box; padding:10px; font-size:16px; border:1px solid #94a3b8; border-radius:8px;"><div></div>`
+              : `<div data-server="get" data-url="${escapeHtml(block.url || '')}" data-every="${Number(block.every || 0)}" style="white-space:pre-wrap;">${forExport ? '' : '⇩ Данные с сервера'}</div>`;
+            return `<div style="padding:${p}px; background-color:${bg}; color:${color}; font-size:${fs}px; text-align:center;">${inner}</div>`;
+          }
+          case 'forever':
+            return forExport ? `<div data-forever="${Math.max(0.5, Number(block.seconds) || 1)}"></div>` : `<div style="padding:12px; text-align:center; color:#0f172a; background:#fee2e2;">∞ Следующий блок повторяется вечно, раз в ${Math.max(0.5, Number(block.seconds) || 1)} с</div>`;
+          case 'loop':
+            return forExport ? '<div></div>' : `<div style="padding:12px; text-align:center; color:#0f172a; background:#dcfce7;">↻ Следующий блок повторится ${Number(block.times) || 0} раз(а)</div>`;
+          case 'delay':
+            return forExport ? `<div data-delay="${Number(block.seconds) || 0}"></div>` : `<div style="padding:12px; text-align:center; color:#0f172a; background:#e0e7ff;">⏱ Всё ниже появится через ${Number(block.seconds) || 0} с</div>`;
+          case 'condition':
+            return `<div style="padding:${p}px; background-color:${bg}; color:${color}; font-size:${fs}px; text-align:center;">${escapeHtml(block.question)}<br><input data-answer="${escapeHtml(block.answer)}" data-yes="${escapeHtml(block.yes)}" data-no="${escapeHtml(block.no)}" placeholder="Ваш ответ" style="margin-top:8px; padding:10px; font-size:16px; border:1px solid #94a3b8; border-radius:8px; max-width:100%;"><div></div></div>`;
+          case 'divider':
+            return `<div style="padding:${p}px; background-color:${bg};"><hr style="border:none; border-top:2px solid ${color}; margin:0;"></div>`;
+          default:
+            return `<p style="margin:0; padding:${p}px; background-color:${bg}; color:${color}; font-size:${fs}px;">${escapeHtml(block.text)}</p>`;
+        }
+      }
+
+      // Обновление только содержимого одного блока (чтобы фокус не слетал при вводе)
+      function updateSingleBlockDOM(block) {
+        const preview = canvasList.querySelector(`.canvas-block[data-id="${block.id}"] .block-preview`);
+        if (preview) {
+          preview.innerHTML = renderBlockContent(block);
+        }
+      }
+
+      function renderPalette() {
+        paletteGrid.innerHTML = BLOCK_TYPES.map(item => `
+          <button type="button" class="palette-btn" data-add-type="${item.type}">
+            <span class="palette-icon">${item.icon}</span>
+            <span>${item.label}</span>
+          </button>
+        `).join('');
+      }
+
+      function renderCanvas() {
+        if (blocks.length === 0) {
+          canvasList.innerHTML = '<div class="canvas-empty">Холст пуст.<br>Добавьте блок из панели «Блоки» или нажмите «Импорт».</div>';
+          return;
+        }
+
+        canvasList.innerHTML = blocks.map((block, index) => {
+          const isSelected = block.id === selectedId;
+          const label = TYPE_LABELS[block.type] || block.type;
+          return `
+            <div class="canvas-block ${isSelected ? 'selected' : ''}" data-id="${block.id}" data-index="${index}">
+              <div class="block-toolbar">
+                <span class="drag-handle" title="Перетащить">⠿</span>
+                <span class="block-type-label">${label} №${index + 1}</span>
+                <div class="block-actions">
+                  <button type="button" class="block-act-btn" data-act="up" data-index="${index}" title="Вверх" ${index === 0 ? 'disabled' : ''}>↑</button>
+                  <button type="button" class="block-act-btn" data-act="down" data-index="${index}" title="Вниз" ${index === blocks.length - 1 ? 'disabled' : ''}>↓</button>
+                  <button type="button" class="block-act-btn act-edit" data-act="edit" data-index="${index}" title="Редактировать">✎</button>
+                  <button type="button" class="block-act-btn act-del" data-act="delete" data-index="${index}" title="Удалить">🗑</button>
+                </div>
+              </div>
+              <div class="block-preview">${renderBlockContent(block)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderInspector() {
+        const block = blocks.find(b => b.id === selectedId);
+        if (!block) {
+          inspectorSubtitle.textContent = 'Блок не выбран';
+          inspectorBody.innerHTML = '<div class="inspector-empty">Нажмите на любой блок на холсте, чтобы настроить его содержимое и внешний вид.</div>';
+          return;
+        }
+
+        inspectorSubtitle.textContent = 'Выбран: ' + (TYPE_LABELS[block.type] || block.type);
+
+        let html = '';
+
+        if (block.type === 'get' || block.type === 'post') {
+          const list = [['url','Адрес сервера (https://...)']].concat(block.type === 'post' ? [['placeholder','Подсказка в поле']] : [['every','Обновлять каждые … секунд (0 — один раз)']]);
+          html += list.map(([p,l]) => `<div class="field"><label>${l}</label><input class="input" type="text" data-prop="${p}" value="${escapeHtml(block[p] || '')}"></div>`).join('');
+        } else if (block.type === 'forever') {
+          html += `<div class="field"><label>Пауза между повторами, секунд (от 0.5)</label><input class="input" type="number" min="0.5" step="0.5" data-prop="seconds" value="${Number(block.seconds) || 1}"></div>`;
+        } else if (block.type === 'loop') {
+          html += `<div class="field"><label>Сколько раз повторить следующий блок (до 100)</label><input class="input" type="number" min="0" max="100" data-prop="times" value="${Number(block.times) || 0}"></div>`;
+        } else if (block.type === 'delay') {
+          html += `<div class="field"><label>Задержка, секунд</label><input class="input" type="number" min="0" step="0.5" data-prop="seconds" value="${Number(block.seconds) || 0}"></div>`;
+        } else if (block.type === 'condition') {
+          html += [['question','Вопрос'],['answer','Правильный ответ (пусто — подойдёт любой)'],['yes','Если верно, написать (+имя вставит ответ)'],['no','Если неверно, написать']].map(([p,l]) => `<div class="field"><label>${l}</label><input class="input" type="text" data-prop="${p}" value="${escapeHtml(block[p] || '')}"></div>`).join('');
+        } else if (block.type === 'html') {
+          html += `<div class="field"><label>HTML, CSS или JavaScript</label><textarea class="input" rows="8" data-prop="code">${escapeHtml(block.code || '')}</textarea></div>`;
+        } else if (block.type === 'music') {
+          html += `<div class="field"><label>Прямая ссылка на mp3</label><input class="input" type="text" data-prop="src" placeholder="https://.../song.mp3" value="${escapeHtml(block.src || '')}"></div>`;
+        } else if (block.type === 'page') {
+          html += `<div class="field"><label>Цвет страницы</label><input class="input" type="color" data-prop="pageColor" value="${escapeHtml(block.pageColor)}"></div>`;
+        } else if (block.type === 'input') {
+          const f = (p, l) => `<div class="field"><label>${l}</label><input class="input" type="text" data-prop="${p}" value="${escapeHtml(block[p] || '')}"></div>`;
+          html += f('text', 'Подпись') + f('placeholder', 'Подсказка внутри поля') + f('htmlId', 'ID поля') + '<div class="field"><label>Что вводить</label><select class="input" data-prop="inputType">' +
+            [['text','Текст'],['number','Число'],['tel','Телефон'],['email','Эл. почта'],['checkbox','Флажок']].map(([v,t]) => `<option value="${v}" ${block.inputType === v ? 'selected' : ''}>${t}</option>`).join('') + '</select></div>';
+        } else if (block.type === 'card') {
+          html += `
+            <div class="field">
+              <label for="inp-title">Заголовок</label>
+              <input id="inp-title" class="input" type="text" data-prop="title" value="${escapeHtml(block.title)}">
+            </div>
+            <div class="field">
+              <label for="inp-text">Текст</label>
+              <textarea id="inp-text" class="textarea" data-prop="text">${escapeHtml(block.text)}</textarea>
+            </div>
+          `;
+        } else if (block.type === 'heading') {
+          html += `
+            <div class="field">
+              <label for="inp-text">Текст заголовка</label>
+              <input id="inp-text" class="input" type="text" data-prop="text" value="${escapeHtml(block.text)}">
+            </div>
+          `;
+        } else if (block.type === 'text') {
+          html += `
+            <div class="field">
+              <label for="inp-text">Текст</label>
+              <textarea id="inp-text" class="textarea" data-prop="text">${escapeHtml(block.text)}</textarea>
+            </div>
+          `;
+        } else if (block.type === 'list') {
+          html += `
+            <div class="field">
+              <label for="inp-text">Пункты (каждый с новой строки)</label>
+              <textarea id="inp-text" class="textarea" data-prop="text">${escapeHtml(block.text)}</textarea>
+            </div>
+          `;
+        } else if (block.type === 'button') {
+          html += `
+            <div class="field"><label>Условие при нажатии</label><select class="input" data-prop="cOn"><option value="" ${block.cOn === '' ? 'selected' : ''}>Выключено</option><option value="1" ${block.cOn === '1' ? 'selected' : ''}>Включено</option></select></div>
+<div class="field"><label>Если</label><select class="input" data-prop="cSrc"><option value="ask" ${block.cSrc === 'ask' ? 'selected' : ''}>Ответ посетителя</option><option value="field" ${block.cSrc === 'field' ? 'selected' : ''}>Значение поля ввода</option><option value="clicks" ${block.cSrc === 'clicks' ? 'selected' : ''}>Число нажатий</option><option value="hour" ${block.cSrc === 'hour' ? 'selected' : ''}>Текущий час (0–23)</option><option value="width" ${block.cSrc === 'width' ? 'selected' : ''}>Ширина экрана, px</option></select></div>
+<div class="field"><label>Вопрос посетителю или ID поля (для «Значение поля»)</label><input class="input" type="text" data-prop="cAsk" value="${escapeHtml(block.cAsk || '')}"></div>
+<div class="field"><label>Сравнение</label><select class="input" data-prop="cOp"><option value="eq" ${block.cOp === 'eq' ? 'selected' : ''}>равно</option><option value="ne" ${block.cOp === 'ne' ? 'selected' : ''}>не равно</option><option value="gt" ${block.cOp === 'gt' ? 'selected' : ''}>больше</option><option value="lt" ${block.cOp === 'lt' ? 'selected' : ''}>меньше</option><option value="has" ${block.cOp === 'has' ? 'selected' : ''}>содержит</option></select></div>
+<div class="field"><label>Значение</label><input class="input" type="text" data-prop="cVal" value="${escapeHtml(block.cVal || '')}"></div>
+<div class="field"><label>То</label><select class="input" data-prop="cThen"><option value="msg" ${block.cThen === 'msg' ? 'selected' : ''}>Показать сообщение</option><option value="link" ${block.cThen === 'link' ? 'selected' : ''}>Открыть ссылку</option><option value="toggle" ${block.cThen === 'toggle' ? 'selected' : ''}>Показать или скрыть следующий блок</option><option value="none" ${block.cThen === 'none' ? 'selected' : ''}>Ничего не делать</option></select></div>
+<div class="field"><label>Текст сообщения или ссылка</label><input class="input" type="text" data-prop="cThenVal" value="${escapeHtml(block.cThenVal || '')}"></div>
+<div class="field"><label>Иначе</label><select class="input" data-prop="cElse"><option value="msg" ${block.cElse === 'msg' ? 'selected' : ''}>Показать сообщение</option><option value="link" ${block.cElse === 'link' ? 'selected' : ''}>Открыть ссылку</option><option value="toggle" ${block.cElse === 'toggle' ? 'selected' : ''}>Показать или скрыть следующий блок</option><option value="none" ${block.cElse === 'none' ? 'selected' : ''}>Ничего не делать</option></select></div>
+<div class="field"><label>Текст сообщения или ссылка</label><input class="input" type="text" data-prop="cElseVal" value="${escapeHtml(block.cElseVal || '')}"></div>
+<div class="field">
+              <label for="inp-htmlId">ID кнопки (латиницей, без пробелов)</label>
+              <input id="inp-htmlId" class="input" type="text" data-prop="htmlId" placeholder="buy-button" value="${escapeHtml(block.htmlId || '')}">
+            </div>
+            <div class="field">
+              <label for="inp-text">Текст кнопки</label>
+              <input id="inp-text" class="input" type="text" data-prop="text" value="${escapeHtml(block.text)}">
+            </div>
+            <div class="field">
+              <label for="inp-href">Ссылка (URL)</label>
+              <input id="inp-href" class="input" type="text" data-prop="href" value="${escapeHtml(block.href)}">
+            </div>
+          `;
+        } else if (block.type === 'image') {
+          const isDataUrl = typeof block.src === 'string' && block.src.startsWith('data:');
+          html += `
+            <div class="field">
+              <label>Загрузить с телефона</label>
+              <div class="media-btn-row">
+                <button type="button" class="btn btn-primary" id="btn-pick-gallery">Галерея</button>
+                <button type="button" class="btn" id="btn-pick-camera">Камера</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="inp-src">URL изображения</label>
+              <input id="inp-src" class="input" type="text" data-prop="src" placeholder="https://..." value="${isDataUrl ? '' : escapeHtml(block.src)}">
+            </div>
+            <div class="field">
+              <label for="inp-alt">Описание (alt)</label>
+              <input id="inp-alt" class="input" type="text" data-prop="alt" value="${escapeHtml(block.alt)}">
+            </div>
+          `;
+        }
+
+        if (['heading', 'text', 'button', 'card', 'list'].includes(block.type)) {
+          html += `
+            <div class="field">
+              <label for="inp-fontSize">Размер шрифта</label>
+              <div class="range-wrap">
+                <input id="inp-fontSize" type="range" min="12" max="54" data-prop="fontSize" data-num="1" value="${Number(block.fontSize || 16)}">
+                <span class="range-val" id="val-fontSize">${Number(block.fontSize || 16)}px</span>
+              </div>
+            </div>
+          `;
+        }
+
+        if (block.type === 'button') {
+          html += `
+            <div class="row-2">
+              <div class="field">
+                <label for="inp-btnColor">Цвет кнопки</label>
+                <input id="inp-btnColor" class="color-input" type="color" data-prop="btnColor" value="${block.btnColor || '#6366f1'}">
+              </div>
+              <div class="field">
+                <label for="inp-color">Цвет текста</label>
+                <input id="inp-color" class="color-input" type="color" data-prop="color" value="${block.color || '#ffffff'}">
+              </div>
+            </div>
+            <div class="field">
+              <label for="inp-bgColor">Фон блока</label>
+              <input id="inp-bgColor" class="color-input" type="color" data-prop="bgColor" value="${block.bgColor || '#ffffff'}">
+            </div>
+          `;
+        } else if (block.type === 'image') {
+          html += `
+            <div class="field"><label>Ширина, %</label><input class="input" type="range" min="10" max="100" data-prop="imgWidth" data-num="1" value="${block.imgWidth ?? 100}"></div>
+            <div class="field"><label>Высота, px (0 — авто)</label><input class="input" type="range" min="0" max="600" data-prop="imgHeight" data-num="1" value="${block.imgHeight ?? 0}"></div>
+            <div class="field"><label>Скругление углов</label><input class="input" type="range" min="0" max="200" data-prop="radius" data-num="1" value="${block.radius ?? 8}"></div>
+            <div class="field"><label>Отступ вокруг</label><input class="input" type="range" min="0" max="60" data-prop="padding" data-num="1" value="${block.padding ?? 16}"></div>
+            <div class="field"><label>Как вписать (при заданной высоте)</label><select class="input" data-prop="fit"><option value="cover" ${(block.fit || 'cover') === 'cover' ? 'selected' : ''}>Обрезать по краям</option><option value="contain" ${(block.fit || 'cover') === 'contain' ? 'selected' : ''}>Показать целиком</option><option value="fill" ${(block.fit || 'cover') === 'fill' ? 'selected' : ''}>Растянуть</option></select></div>
+            <div class="field"><label>Положение</label><select class="input" data-prop="textAlign"><option value="left" ${(block.textAlign || 'center') === 'left' ? 'selected' : ''}>Слева</option><option value="center" ${(block.textAlign || 'center') === 'center' ? 'selected' : ''}>По центру</option><option value="right" ${(block.textAlign || 'center') === 'right' ? 'selected' : ''}>Справа</option></select></div>
+            <div class="field"><label>Ссылка при нажатии</label><input class="input" type="text" data-prop="href" placeholder="https://..." value="${escapeHtml(block.href || '')}"></div>
+            <div class="field">
+              <label for="inp-bgColor">Фон блока</label>
+              <input id="inp-bgColor" class="color-input" type="color" data-prop="bgColor" value="${block.bgColor || '#ffffff'}">
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="row-2">
+              <div class="field">
+                <label for="inp-color">${block.type === 'divider' ? 'Цвет линии' : 'Цвет текста'}</label>
+                <input id="inp-color" class="color-input" type="color" data-prop="color" value="${block.color || '#0f172a'}">
+              </div>
+              <div class="field">
+                <label for="inp-bgColor">Фон блока</label>
+                <input id="inp-bgColor" class="color-input" type="color" data-prop="bgColor" value="${block.bgColor || '#ffffff'}">
+              </div>
+            </div>
+          `;
+        }
+
+        if (block.type !== 'divider') {
+          const al = block.textAlign || 'left';
+          html += `
+            <div class="field">
+              <label>Выравнивание</label>
+              <div class="align-group">
+                <button type="button" class="align-btn ${al === 'left' ? 'active' : ''}" data-align="left">Лево</button>
+                <button type="button" class="align-btn ${al === 'center' ? 'active' : ''}" data-align="center">Центр</button>
+                <button type="button" class="align-btn ${al === 'right' ? 'active' : ''}" data-align="right">Право</button>
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="field">
+            <label for="inp-padding">Отступы (padding)</label>
+            <div class="range-wrap">
+              <input id="inp-padding" type="range" min="0" max="64" data-prop="padding" data-num="1" value="${Number(block.padding ?? 16)}">
+              <span class="range-val" id="val-padding">${Number(block.padding ?? 16)}px</span>
+            </div>
+          </div>
+        `;
+
+        inspectorBody.innerHTML = html;
+        if (block.simple) {
+          const thenBox = inspectorBody.querySelector('[data-prop=cThenVal]').closest('.field');
+          thenBox.insertAdjacentHTML('afterend', `<div class="field"><label></label><input class="input" type="text" data-prop="cUrl" placeholder="https://..." value="${escapeHtml(block.cUrl || '')}"></div>`);
+          const names = { cAsk: 'Вопрос', cVal: 'Правильный ответ', cThenVal: 'Если верно, написать', cElseVal: 'Если неверно, написать', text: 'Текст на кнопке', cUrl: 'Если верно, открыть сайт (необязательно)' };
+          [...inspectorBody.querySelectorAll('[data-prop]')].forEach(el => {
+            const box = el.closest('.field') || el.parentElement;
+            const name = names[el.dataset.prop];
+            if (!name) box.style.display = 'none';
+            else box.querySelector('label').textContent = name;
+          });
+          inspectorBody.querySelectorAll('.field').forEach(f => { if (![...f.querySelectorAll('[data-prop]')].some(el => names[el.dataset.prop])) f.style.display = 'none'; });
+        }
+      }
+
+      // Сжатие фото с телефона через canvas в JPEG data-URL
+      function handlePhonePhotoFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+            let target = null;
+            if (photoTargetBlockId) {
+              target = blocks.find(b => b.id === photoTargetBlockId && b.type === 'image');
+            }
+            if (!target) {
+              target = createBlock('image', { src: dataUrl, alt: file.name || 'Фото с телефона' });
+              blocks.push(target);
+            } else {
+              target.src = dataUrl;
+            }
+
+            photoTargetBlockId = null;
+            selectedId = target.id;
+            saveAllProjects();
+            renderCanvas();
+            renderInspector();
+            switchTab('canvas');
+            showToast('Фото добавлено', 'success');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Генерация чистого HTML5-кода для экспорта
+      function generateExportHTML() {
+        const proj = projects.find(p => p.id === activeProjectId);
+        const pageTitle = proj ? proj.name : 'Мой сайт';
+        const bodyContent = blocks.map((b, n) => '  ' + (blocks.some(x => x.type === 'page') ? renderBlockContent(b, true).replaceAll('background-color:#ffffff', 'background-color:transparent') : renderBlockContent(b, true)).replace(/^<(\w+)/, '<$1 data-n="' + (n + 1) + '"')).map((h, n) => { const prev = blocks[n - 1]; return prev && prev.type === 'loop' ? Array(Math.min(100, Math.max(0, Math.floor(prev.times) || 0))).fill(h).join('\n') : h; }).join('\n') + compileScript();
+        return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(pageTitle)}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    .page-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+${bodyContent}
+  </div>
+<script>
+(function () {
+  var total = 0, el = document.querySelector('[data-delay]');
+  while (el) {
+    if (total > 0) {
+      el.hidden = true;
+      setTimeout(function (x) { x.hidden = false; }, total * 1000, el);
+    }
+    total += Number(el.getAttribute('data-delay') || 0);
+    el = el.nextElementSibling;
+  }
+})();
+document.querySelectorAll('[data-forever]').forEach(function (mark) {
+  var source = mark.nextElementSibling;
+  if (!source) return;
+  var last = source, count = 1;
+  var timer = setInterval(function () {
+    var copy = source.cloneNode(true);
+    copy.hidden = false;
+    last.after(copy);
+    last = copy;
+    if (++count >= 1000) clearInterval(timer);
+  }, Number(mark.getAttribute('data-forever')) * 1000);
+});
+function server(el, out, url, options) {
+  if (url.indexOf('http') !== 0) { out.textContent = 'Не указан адрес сервера'; return; }
+  fetch(url, options).then(function (r) {
+    if (!r.ok) throw new Error('код ' + r.status);
+    return r.text();
+  }).then(function (t) {
+    out.textContent = options ? 'Отправлено' : t.slice(0, 5000);
+    if (options) el.value = '';
+  }).catch(function (err) {
+    out.textContent = 'Ошибка: ' + err.message;
+  });
+}
+document.querySelectorAll('[data-server="get"]').forEach(function (el) {
+  var load = function () { server(el, el, el.getAttribute('data-url')); };
+  var sec = Number(el.getAttribute('data-every'));
+  load();
+  if (sec > 0) setInterval(load, Math.max(sec, 2) * 1000);
+});
+document.addEventListener('change', function (e) {
+  var f = e.target;
+  if (f.getAttribute('data-server') !== 'post' || !f.value.trim()) return;
+  server(f, f.nextElementSibling, f.getAttribute('data-url'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: f.value }) });
+});
+document.addEventListener('input', function (e) {
+  var f = e.target, d = f.dataset;
+  if (d.answer === undefined) return;
+  var v = f.value.trim().toLowerCase();
+  var a = d.answer.trim().toLowerCase();
+  var msg = !a || v === a ? d.yes : d.no;
+  f.nextElementSibling.textContent = !v ? '' : msg.replace(/[+] ?(имя|ответ)/gi, function () { return ' ' + f.value.trim(); }).replace(/ +/g, ' ');
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-cond]');
+  if (!b) return;
+  e.preventDefault();
+  var c = JSON.parse(b.getAttribute('data-cond'));
+  b.n = (b.n || 0) + 1;
+  var x = c[0] === 'clicks' ? b.n : c[0] === 'hour' ? new Date().getHours() : c[0] === 'width' ? window.innerWidth : c[0] === 'field' ? (document.getElementById(c[7].trim()) || {}).value || '' : prompt(c[7] || 'Ваш ответ');
+  if (x === null) return;
+  var a = String(x).trim().toLowerCase(), v = c[2].trim().toLowerCase();
+  var num = a !== '' && v !== '' && !isNaN(a) && !isNaN(v);
+  var eq = num ? Number(a) === Number(v) : a === v;
+  var ok = c[1] === 'eq' ? eq : c[1] === 'ne' ? !eq : c[1] === 'gt' ? num && Number(a) > Number(v) : c[1] === 'lt' ? num && Number(a) < Number(v) : a.indexOf(v) > -1;
+  var act = ok ? c[3] : c[5], val = ok ? c[4] : c[6];
+  if (act === 'msg') alert(val);
+  if (act === 'link' && /^(https?:|mailto:|tel:)/i.test(val)) window.open(val, '_blank') || (location.href = val);
+  var next = b.parentElement.nextElementSibling;
+  if (act === 'toggle' && next) next.hidden = !next.hidden;
+});
+<\/script>
+</body>
+</html>`;
+      }
+
+      // Импорт HTML через DOMParser
+      function importHTML(raw) {
+        const trimmed = raw.trim();
+        if (!trimmed) {
+          showToast('Вставьте HTML-код для импорта', 'error');
+          return false;
+        }
+
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(trimmed, 'text/html');
+        const parsed = [];
+
+        function walk(node) {
+          if (!node || node.nodeType !== 1) return;
+          const tag = node.tagName.toLowerCase();
+          if (tag === 'script' || tag === 'style' || tag === 'meta' || tag === 'link' || tag === 'title') {
+            return;
+          }
+
+          if (/^h[1-6]$/.test(tag)) {
+            const text = node.textContent.trim();
+            if (text) parsed.push(createBlock('heading', { text }));
+          } else if (tag === 'p') {
+            const text = node.textContent.trim();
+            if (text) parsed.push(createBlock('text', { text }));
+          } else if (tag === 'a' || tag === 'button') {
+            const text = node.textContent.trim() || 'Кнопка';
+            const href = node.getAttribute('href') || '#';
+            parsed.push(createBlock('button', { text, href }));
+          } else if (tag === 'ul' || tag === 'ol') {
+            const items = Array.from(node.querySelectorAll('li'))
+              .map(li => li.textContent.trim())
+              .filter(Boolean);
+            if (items.length) {
+              parsed.push(createBlock('list', { text: items.join('\n') }));
+            }
+          } else if (tag === 'img') {
+            const src = node.getAttribute('src') || PLACEHOLDER_SVG;
+            const alt = node.getAttribute('alt') || 'Изображение';
+            parsed.push(createBlock('image', { src, alt }));
+          } else if (tag === 'hr') {
+            parsed.push(createBlock('divider'));
+          } else if (tag === 'div' || tag === 'section' || tag === 'article' || tag === 'main' || tag === 'header' || tag === 'footer') {
+            const children = Array.from(node.children);
+            if (children.length > 0) {
+              children.forEach(walk);
+            } else {
+              const text = node.textContent.trim();
+              if (text) parsed.push(createBlock('text', { text }));
+            }
+          } else {
+            const text = node.textContent.trim();
+            if (text) parsed.push(createBlock('text', { text }));
+          }
+        }
+
+        const rootChildren = Array.from(doc.body.children);
+        if (rootChildren.length > 0) {
+          rootChildren.forEach(walk);
+        } else if (doc.body.textContent.trim()) {
+          parsed.push(createBlock('text', { text: doc.body.textContent.trim() }));
+        }
+
+        if (parsed.length === 0) {
+          showToast('Не найдено распознаваемых HTML-элементов', 'error');
+          return false;
+        }
+
+        if (importReplace.checked) {
+          blocks = parsed;
+        } else {
+          blocks = blocks.concat(parsed);
+        }
+
+        selectedId = blocks[0].id;
+        saveAllProjects();
+        renderCanvas();
+        renderInspector();
+        switchTab('canvas');
+        showToast(`Импортировано блоков: ${parsed.length}`, 'success');
+        return true;
+      }
+
+      // Копирование с запасным вариантом через textarea + execCommand
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('Код скопирован в буфер обмена', 'success');
+          }).catch(() => {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('Код скопирован в буфер обмена', 'success');
+        } catch (err) {
+          showToast('Не удалось скопировать. Выделите код вручную.', 'error');
+        }
+        document.body.removeChild(temp);
+      }
+
+      // Скачивание index.html через Blob
+      function downloadFile(content, filename) {
+        const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Файл ' + filename + ' скачан', 'success');
+      }
+
+      // === Обработчики событий ===
+
+      // Создание и управление проектами
+      document.getElementById('btn-create-project').addEventListener('click', () => {
+        createProject(newProjectNameInput.value);
+      });
+
+      newProjectNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          createProject(newProjectNameInput.value);
+        }
+      });
+
+      projectsListEl.addEventListener('click', (e) => {
+        const openBtn = e.target.closest('[data-open-proj]');
+        if (openBtn) {
+          openProject(openBtn.getAttribute('data-open-proj'));
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-proj]');
+        if (delBtn) {
+          deleteProject(delBtn.getAttribute('data-del-proj'));
+        }
+      });
+
+      document.getElementById('btn-back-projects').addEventListener('click', showProjectsScreen);
+
+      // Переключение предпросмотра ПК / Телефон
+      btnViewPc.addEventListener('click', () => setPreviewMode('pc'));
+      btnViewPhone.addEventListener('click', () => setPreviewMode('phone'));
+
+      // Добавление блока из палитры
+      paletteGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-add-type]');
+        if (!btn) return;
+        const addType = btn.getAttribute('data-add-type');
+        if (addType === 'phone-photo') {
+          photoTargetBlockId = null;
+          pickerGallery.click();
+          return;
+        }
+        const newBlock = createBlock(addType);
+        blocks.push(newBlock);
+        selectedId = newBlock.id;
+        saveAllProjects();
+        renderCanvas();
+        renderInspector();
+        switchTab('canvas');
+        showToast('Добавлен блок: ' + (TYPE_LABELS[newBlock.type] || newBlock.type), 'success');
+      });
+
+      pickerGallery.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handlePhonePhotoFile(e.target.files[0]);
+        }
+        e.target.value = '';
+      });
+
+      pickerCamera.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handlePhonePhotoFile(e.target.files[0]);
+        }
+        e.target.value = '';
+      });
+
+      canvasList.addEventListener('pointerdown', (e) => {
+        const handle = e.target.closest('.drag-handle');
+        if (!handle) return;
+        e.preventDefault();
+        const el = handle.closest('.canvas-block');
+        el.classList.add('dragging');
+        let y = e.clientY, raf;
+        let box = canvasList;
+        while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+        const place = () => {
+          const next = [...canvasList.children].find(c => c !== el && y < c.getBoundingClientRect().top + c.offsetHeight / 2);
+          if ((next || null) !== el.nextElementSibling) canvasList.insertBefore(el, next || null);
+        };
+        const tick = () => {
+          if (box) {
+            const r = box.getBoundingClientRect();
+            if (y < r.top + 60) box.scrollTop -= 8; else if (y > r.bottom - 60) box.scrollTop += 8;
+            place();
+          }
+          raf = requestAnimationFrame(tick);
+        };
+        const move = (ev) => { y = ev.clientY; place(); };
+        const end = () => {
+          cancelAnimationFrame(raf);
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', end);
+          window.removeEventListener('pointercancel', end);
+          const ids = [...canvasList.children].map(c => c.dataset.id);
+          blocks.sort((a, b) => ids.indexOf(String(a.id)) - ids.indexOf(String(b.id)));
+          saveAllProjects();
+          renderCanvas();
+        };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
+        tick();
+      });
+
+      const pv = document.getElementById('pv');
+      const pvFrame = pv.querySelector('iframe');
+      const sizePreview = (width) => {
+        const stage = pv.querySelector('.pv-stage');
+        const w = width || stage.clientWidth;
+        const real = Math.min(w, width === 390 ? stage.clientWidth : w);
+        const k = Math.min(1, stage.clientWidth / real);
+        pvFrame.style.width = real + 'px';
+        pvFrame.style.height = stage.clientHeight / k + 'px';
+        pvFrame.style.transform = `scale(${k})`;
+        pv.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('btn-primary', Number(b.dataset.w) === width));
+      };
+      document.getElementById('btn-preview').addEventListener('click', () => {
+        pv.hidden = false;
+        pvFrame.srcdoc = generateExportHTML();
+        sizePreview(390);
+      });
+      pv.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.w) sizePreview(Number(b.dataset.w)); else pv.hidden = true;
+      });
+
+      const sc = document.getElementById('sc');
+      const scText = sc.querySelector('textarea');
+      const COMMANDS = {
+        'Логика': [['Если ( ) то { }', 'если () то {\n}\n', 6], ['Иначе { }', 'иначе {\n}\n', 8], ['При нажатии на ( ) { }', 'при_нажатии() {\n}\n', 12], ['Повторить ( ) раз { }', 'повторить(5) {\n}\n', 13], ['Вечно { }', 'вечно(1) {\n}\n', 11], ['Пока ( ) { }', 'пока() {\n}\n', 5], ['Подождать ( ) секунд { }', 'подождать(2) {\n}\n', 14], ['При взаимодействии { }', 'при_взаимодействии {\n}\n', 21]],
+        'Элементы': [['найти_элемент', 'найти_элемент()'], ['удалить_элемент', 'удалить_элемент()'], ['показать_сообщение', 'показать_сообщение("")', 20]],
+        'Свойства': [['получить_текст_элемента', 'получить_текст_элемента()'], ['установить_текст', 'установить_текст(, "")', 17], ['получить_текст_строки', 'получить_текст_строки()'], ['установить_текст_строки', 'установить_текст_строки(, "")', 24], ['флаг_отмечен?', 'флаг_отмечен?()']],
+        'Данные': [['объявить_переменную', 'объявить_переменную x = 0\n', 20], ['объявить_константу', 'объявить_константу y = 0\n', 19], ['прибавить 1', 'x = x + 1\n'], ['отнять 1', 'x = x - 1\n'], ['число( ) из текста', 'число()'], ['показать переменную', 'показать_сообщение(x)\n'], ['переменную в блок', 'установить_текст(1, x)\n', 17]]
+      };
+      let group = 'Логика';
+      const drawCommands = () => {
+        sc.querySelector('.sc-tabs').innerHTML = Object.keys(COMMANDS).map(k => `<button type="button" class="btn ${k === group ? 'btn-primary' : ''}" data-g="${k}">${k}</button>`).join('');
+        sc.querySelector('.sc-list').innerHTML = COMMANDS[group].map((c, i) => `<button type="button" class="btn" data-c="${i}">${c[0]}</button>`).join('');
+      };
+      const saveScript = () => { curProject().script = scText.value; saveAllProjects(); };
+      document.getElementById('btn-script').addEventListener('click', () => { scText.value = curProject().script || ''; drawCommands(); sc.hidden = false; });
+      scText.addEventListener('input', saveScript);
+      sc.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.g) { group = b.dataset.g; drawCommands(); }
+        else if (b.dataset.c) {
+          const [, code, pos] = COMMANDS[group][b.dataset.c];
+          const start = scText.selectionStart;
+          scText.setRangeText(code, start, scText.selectionEnd);
+          const at = start + (pos ?? code.length - 1);
+          scText.focus();
+          scText.setSelectionRange(at, at);
+          saveScript();
+        } else sc.hidden = true;
+      });
+
+      // Клики на холсте: выбор блока и кнопки управления
+      canvasList.addEventListener('click', (e) => {
+        const actBtn = e.target.closest('[data-act]');
+        if (actBtn) {
+          e.stopPropagation();
+          const act = actBtn.getAttribute('data-act');
+          const idx = Number(actBtn.getAttribute('data-index'));
+          if (!blocks[idx]) return;
+
+          if (act === 'up' && idx > 0) {
+            const temp = blocks[idx - 1];
+            blocks[idx - 1] = blocks[idx];
+            blocks[idx] = temp;
+            saveAllProjects();
+            renderCanvas();
+          } else if (act === 'down' && idx < blocks.length - 1) {
+            const temp = blocks[idx + 1];
+            blocks[idx + 1] = blocks[idx];
+            blocks[idx] = temp;
+            saveAllProjects();
+            renderCanvas();
+          } else if (act === 'edit') {
+            selectedId = blocks[idx].id;
+            renderCanvas();
+            renderInspector();
+            switchTab('inspector');
+          } else if (act === 'delete') {
+            const removedId = blocks[idx].id;
+            blocks.splice(idx, 1);
+            if (selectedId === removedId) {
+              selectedId = blocks.length ? blocks[Math.max(0, idx - 1)].id : null;
+            }
+            saveAllProjects();
+            renderCanvas();
+            renderInspector();
+            showToast('Блок удалён');
+          }
+          return;
+        }
+
+        const blockEl = e.target.closest('.canvas-block');
+        if (blockEl) {
+          const id = blockEl.getAttribute('data-id');
+          if (selectedId !== id) {
+            selectedId = id;
+            renderCanvas();
+            renderInspector();
+          }
+        }
+      });
+
+      // Мгновенное обновление свойств в инспекторе (input)
+      inspectorBody.addEventListener('input', (e) => {
+        const target = e.target;
+        const prop = target.getAttribute('data-prop');
+        if (!prop) return;
+        const block = blocks.find(b => b.id === selectedId);
+        if (!block) return;
+
+        const value = target.getAttribute('data-num') ? Number(target.value) : target.value;
+        block[prop] = value;
+
+        if (prop === 'fontSize') {
+          const valEl = document.getElementById('val-fontSize');
+          if (valEl) valEl.textContent = value + 'px';
+        }
+        if (prop === 'padding') {
+          const valEl = document.getElementById('val-padding');
+          if (valEl) valEl.textContent = value + 'px';
+        }
+
+        saveAllProjects();
+        updateSingleBlockDOM(block);
+      });
+
+      // Кнопки в инспекторе: выравнивание, галерея, камера
+      inspectorBody.addEventListener('click', (e) => {
+        if (e.target.closest('#btn-pick-gallery')) {
+          const block = blocks.find(b => b.id === selectedId);
+          photoTargetBlockId = block ? block.id : null;
+          pickerGallery.click();
+          return;
+        }
+        if (e.target.closest('#btn-pick-camera')) {
+          const block = blocks.find(b => b.id === selectedId);
+          photoTargetBlockId = block ? block.id : null;
+          pickerCamera.click();
+          return;
+        }
+
+        const alignBtn = e.target.closest('[data-align]');
+        if (!alignBtn) return;
+        const block = blocks.find(b => b.id === selectedId);
+        if (!block) return;
+        block.textAlign = alignBtn.getAttribute('data-align');
+        inspectorBody.querySelectorAll('.align-btn').forEach(b => {
+          b.classList.toggle('active', b === alignBtn);
+        });
+        saveAllProjects();
+        updateSingleBlockDOM(block);
+      });
+
+      // Кнопка «Готово» в свойствах на телефоне
+      document.getElementById('btn-inspector-done').addEventListener('click', () => {
+        switchTab('canvas');
+      });
+
+      // Нижние вкладки на телефоне
+      document.getElementById('mobile-tabbar').addEventListener('click', (e) => {
+        const tabBtn = e.target.closest('[data-tab]');
+        if (!tabBtn) return;
+        switchTab(tabBtn.getAttribute('data-tab'));
+      });
+
+      // Верхняя панель
+      document.getElementById('btn-open-import').addEventListener('click', () => {
+        openModal(modalImport);
+      });
+
+      document.getElementById('btn-open-export').addEventListener('click', () => {
+        exportTextarea.value = generateExportHTML();
+        openModal(modalExport);
+      });
+
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        blocks = [];
+        selectedId = null;
+        saveAllProjects();
+        renderCanvas();
+        renderInspector();
+        showToast('Холст очищен');
+      });
+
+      // Кнопки модальных окон
+      document.getElementById('btn-do-import').addEventListener('click', () => {
+        if (importHTML(importTextarea.value)) {
+          closeModal(modalImport);
+        }
+      });
+
+      document.getElementById('btn-copy-html').addEventListener('click', () => {
+        copyText(exportTextarea.value);
+      });
+
+      document.getElementById('btn-download-html').addEventListener('click', () => {
+        downloadFile(exportTextarea.value, 'index.html');
+      });
+
+      // Закрытие модалок по кнопке ✕ / Отмена и по клику на фон
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const modal = document.getElementById(btn.getAttribute('data-close'));
+          if (modal) closeModal(modal);
+        });
+      });
+
+      [modalImport, modalExport].forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeModal(backdrop);
+        });
+      });
+
+      // Первичная отрисовка
+      renderPalette();
+      renderProjectsList();
+    });
+  </script>
+</body>
+</html>
